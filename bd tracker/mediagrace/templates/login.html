@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediGrace BD Tracker — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  background: #F0F4F8;
+  -webkit-font-smoothing: antialiased;
+}
+.left {
+  flex: 1;
+  background: #084F4F;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 48px;
+  position: relative;
+  overflow: hidden;
+}
+.left::before {
+  content: '';
+  position: absolute;
+  width: 500px; height: 500px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.04);
+  top: -120px; right: -120px;
+}
+.left::after {
+  content: '';
+  position: absolute;
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.03);
+  bottom: -80px; left: 60px;
+}
+.brand { position: relative; z-index: 1; }
+.cross-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px;
+  background: #C8973A; border-radius: 10px;
+  font-family: 'DM Serif Display', serif;
+  font-size: 26px; color: #fff;
+  margin-bottom: 16px;
+}
+.brand-name { font-family: 'DM Serif Display', serif; font-size: 28px; color: #fff; }
+.brand-sub { font-size: 13px; color: rgba(255,255,255,.5); letter-spacing: .07em; text-transform: uppercase; margin-top: 4px; }
+.tagline {
+  position: relative; z-index: 1;
+  font-family: 'DM Serif Display', serif;
+  font-size: 36px; color: rgba(255,255,255,.9); line-height: 1.25;
+}
+.tagline em { color: #C8973A; font-style: italic; }
+.footer-note { position: relative; z-index: 1; font-size: 12px; color: rgba(255,255,255,.3); }
+
+.right {
+  width: 480px;
+  min-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 56px;
+  background: #fff;
+}
+.login-box { width: 100%; }
+.login-title { font-size: 24px; font-weight: 600; color: #1F2937; margin-bottom: 6px; }
+.login-sub { font-size: 14px; color: #6B7280; margin-bottom: 32px; }
+
+.form-group { margin-bottom: 18px; }
+.form-group label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 6px; }
+.form-group input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid #E5E7EB; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 14px; color: #1F2937;
+  outline: none; transition: border-color .15s, box-shadow .15s;
+  background: #FAFAFA;
+}
+.form-group input:focus { border-color: #0D6E6E; box-shadow: 0 0 0 3px rgba(13,110,110,.12); background: #fff; }
+.btn-login {
+  width: 100%; padding: 11px;
+  background: #0D6E6E; color: #fff;
+  border: none; border-radius: 8px;
+  font-family: 'DM Sans', sans-serif; font-size: 14.5px; font-weight: 600;
+  cursor: pointer; transition: background .15s;
+  margin-top: 6px;
+}
+.btn-login:hover { background: #084F4F; }
+.error-box {
+  background: #FEF2F2; border: 1px solid #FECACA;
+  border-radius: 8px; padding: 12px 14px;
+  color: #991B1B; font-size: 13.5px; margin-bottom: 18px;
+  display: flex; gap: 8px; align-items: center;
+}
+.creds-hint {
+  margin-top: 20px; padding: 14px;
+  background: #F0F4F8; border-radius: 8px;
+  font-size: 12px; color: #6B7280; line-height: 1.7;
+}
+.creds-hint strong { color: #374151; }
+@media (max-width: 800px) {
+  .left { display: none; }
+  .right { width: 100%; min-width: unset; padding: 32px 24px; }
+}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="brand">
+    <div class="cross-mark">+</div>
+    <div class="brand-name">MediGrace</div>
+    <div class="brand-sub">Medical Centre &bull; Accra, Ghana</div>
+  </div>
+  <div class="tagline">Business<br>development,<br><em>organised.</em></div>
+  <div class="footer-note">MediGrace BD Tracker &copy; 2026 &bull; Confidential</div>
+</div>
+<div class="right">
+  <div class="login-box">
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to your MediGrace BD Tracker</div>
+
+    {% if error %}
+    <div class="error-box">&#9888; {{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" placeholder="Enter your username" autocomplete="username" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn-login">Sign In &rarr;</button>
+    </form>
+
+    <div class="creds-hint">
+      <strong>Demo credentials:</strong><br>
+      Admin &mdash; username: <strong>admin</strong> &bull; password: <strong>mediagrace2026</strong><br>
+      Staff &mdash; username: <strong>bdstaff</strong> &bull; password: <strong>staff2026</strong>
+    </div>
+  </div>
+</div>
+</body>
+</html>

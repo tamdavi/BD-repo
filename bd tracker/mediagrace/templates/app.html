@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediGrace BD Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0D6E6E;--teal-light:#E6F4F4;--teal-mid:#1A9E9E;--teal-dark:#084F4F;--gold:#C8973A;--gold-light:#FBF3E4;--red:#C0392B;--red-light:#FDECEA;--green:#1E7B46;--green-light:#E8F6EE;--amber:#E07B20;--amber-light:#FEF3E6;--gray-50:#F7F8FA;--gray-100:#EEF0F3;--gray-200:#D8DCE2;--gray-400:#9CA3AF;--gray-600:#4B5563;--gray-800:#1F2937;--white:#FFFFFF;--shadow-sm:0 1px 3px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05);--shadow-md:0 4px 12px rgba(0,0,0,.08),0 2px 4px rgba(0,0,0,.05);--shadow-lg:0 10px 30px rgba(0,0,0,.12);--r:10px;--r-sm:6px;--r-lg:16px}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:15px;scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh;-webkit-font-smoothing:antialiased}
+.app{display:flex;min-height:100vh}
+.sidebar{width:230px;min-width:230px;background:var(--teal-dark);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;transition:transform .25s ease}
+.sidebar-logo{padding:22px 20px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo-mark{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;background:var(--gold);border-radius:7px;font-family:'DM Serif Display',serif;font-size:20px;color:#fff;margin-bottom:10px}
+.logo-name{font-family:'DM Serif Display',serif;font-size:17px;color:#fff;line-height:1.2}
+.logo-sub{font-size:10.5px;color:rgba(255,255,255,.45);letter-spacing:.07em;text-transform:uppercase;margin-top:2px}
+.nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-section{padding:10px 16px 4px;font-size:10px;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;margin:1px 8px;border-radius:var(--r-sm);cursor:pointer;color:rgba(255,255,255,.65);font-size:13.5px;font-weight:400;transition:background .15s,color .15s;border:none;background:none;width:calc(100% - 16px);text-align:left;text-decoration:none}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff;font-weight:500}
+.nav-icon{width:16px;text-align:center;font-size:15px;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:600;padding:1px 6px;border-radius:20px;min-width:18px;text-align:center}
+.sidebar-user{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#fff;flex-shrink:0}
+.user-name{font-size:12.5px;font-weight:500;color:rgba(255,255,255,.85)}
+.user-role{font-size:11px;color:rgba(255,255,255,.4)}
+.logout-btn{display:block;width:100%;margin-top:8px;padding:7px;background:rgba(255,255,255,.08);border:none;border-radius:var(--r-sm);color:rgba(255,255,255,.55);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .15s}
+.logout-btn:hover{background:rgba(255,255,255,.14);color:rgba(255,255,255,.9)}
+.main{margin-left:230px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 28px;height:58px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;box-shadow:var(--shadow-sm)}
+.topbar-title{font-size:16px;font-weight:600;color:var(--gray-800);flex:1}
+.topbar-sub{font-size:12px;color:var(--gray-400);margin-top:1px}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .15s;text-decoration:none;line-height:1.4}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-dark)}
+.btn-secondary{background:var(--gray-100);color:var(--gray-800);border:1px solid var(--gray-200)}
+.btn-secondary:hover{background:var(--gray-200)}
+.btn-ghost{background:transparent;color:var(--gray-600);border:1px solid var(--gray-200)}
+.btn-ghost:hover{background:var(--gray-50)}
+.btn-danger{background:var(--red-light);color:var(--red);border:1px solid #F5C6C2}
+.btn-danger:hover{background:#FBDBD8}
+.btn-warn{background:var(--amber-light);color:var(--amber);border:1px solid #F5D5B0}
+.btn-warn:hover{background:#fde8cc}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:#a8792e}
+.btn-icon{padding:6px;width:30px;height:30px;justify-content:center;border-radius:var(--r-sm)}
+.content{padding:26px;flex:1}
+.panel{display:none;animation:fadeIn .2s ease}
+.panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi-card{background:var(--white);border-radius:var(--r);padding:18px 20px;border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--teal)}
+.kpi-card.gold::before{background:var(--gold)}
+.kpi-card.green::before{background:var(--green)}
+.kpi-card.red::before{background:var(--red)}
+.kpi-label{font-size:11px;color:var(--gray-400);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-value{font-size:28px;font-weight:600;color:var(--gray-800);line-height:1}
+.kpi-sub{font-size:11.5px;color:var(--gray-400);margin-top:5px}
+.kpi-icon{position:absolute;right:14px;top:14px;font-size:22px;opacity:.15}
+.card{background:var(--white);border-radius:var(--r);border:1px solid var(--gray-200);box-shadow:var(--shadow-sm);margin-bottom:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:1px solid var(--gray-100)}
+.card-title{font-size:14px;font-weight:600;color:var(--gray-800)}
+.card-body{padding:20px}
+.card-body-flush{padding:0}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:10px 14px;background:var(--gray-50);color:var(--gray-600);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--gray-200);white-space:nowrap}
+tbody td{padding:11px 14px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#FAFBFC}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-teal{background:var(--teal-light);color:var(--teal-dark)}
+.badge-gold{background:var(--gold-light);color:#7A5A1A}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-amber{background:var(--amber-light);color:#8A4A10}
+.badge-gray{background:var(--gray-100);color:var(--gray-600)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-row.three{grid-template-columns:1fr 1fr 1fr}
+.form-row.full{grid-template-columns:1fr}
+.form-group{display:flex;flex-direction:column;gap:5px}
+label{font-size:12.5px;font-weight:500;color:var(--gray-600)}
+.form-control{padding:8px 12px;border:1px solid var(--gray-200);border-radius:var(--r-sm);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--gray-800);background:var(--white);transition:border-color .15s,box-shadow .15s;outline:none;width:100%}
+.form-control:focus{border-color:var(--teal-mid);box-shadow:0 0 0 3px rgba(26,158,158,.12)}
+textarea.form-control{resize:vertical;min-height:72px}
+select.form-control{cursor:pointer}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(8,79,79,.5);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--r-lg);width:100%;max-width:600px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalIn .2s ease}
+.modal-lg{max-width:720px}
+@keyframes modalIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:20px 24px 16px;border-bottom:1px solid var(--gray-100);position:sticky;top:0;background:var(--white);z-index:1;border-radius:var(--r-lg) var(--r-lg) 0 0}
+.modal-title{font-size:16px;font-weight:600;color:var(--gray-800)}
+.modal-close{width:30px;height:30px;border-radius:50%;border:none;background:var(--gray-100);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;color:var(--gray-600);transition:background .15s}
+.modal-close:hover{background:var(--gray-200)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:14px 24px 20px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--gray-100);background:var(--gray-50);border-radius:0 0 var(--r-lg) var(--r-lg)}
+.tab-bar{display:flex;gap:2px;border-bottom:1px solid var(--gray-200);margin-bottom:18px}
+.tab-btn{padding:9px 16px;font-size:13px;font-weight:500;border:none;background:none;cursor:pointer;color:var(--gray-400);border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;font-family:'DM Sans',sans-serif}
+.tab-btn:hover{color:var(--gray-800)}
+.tab-btn.active{color:var(--teal);border-bottom-color:var(--teal)}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filter-btn{padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:500;border:1px solid var(--gray-200);background:var(--white);cursor:pointer;color:var(--gray-600);transition:all .15s;font-family:'DM Sans',sans-serif}
+.filter-btn:hover{border-color:var(--teal-mid);color:var(--teal)}
+.filter-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.progress{height:6px;background:var(--gray-100);border-radius:3px;overflow:hidden}
+.progress-bar{height:100%;background:var(--teal);border-radius:3px;transition:width .5s ease}
+.timeline{display:flex;flex-direction:column}
+.timeline-item{display:flex;gap:14px;padding-bottom:18px;position:relative}
+.timeline-item:not(:last-child)::before{content:'';position:absolute;left:15px;top:30px;bottom:0;width:1px;background:var(--gray-200)}
+.timeline-dot{width:30px;height:30px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;z-index:1;font-style:normal}
+.timeline-content{flex:1;min-width:0}
+.timeline-title{font-size:13.5px;font-weight:500;color:var(--gray-800)}
+.timeline-meta{font-size:12px;color:var(--gray-400);margin-top:2px}
+.timeline-notes{font-size:12.5px;color:var(--gray-600);margin-top:5px;line-height:1.5}
+.alert{padding:12px 16px;border-radius:var(--r-sm);font-size:13px;margin-bottom:16px;display:flex;gap:8px;align-items:flex-start}
+.alert-info{background:var(--teal-light);color:var(--teal-dark);border-left:3px solid var(--teal-mid)}
+.alert-warn{background:var(--amber-light);color:#5A3010;border-left:3px solid var(--amber)}
+.alert-red{background:var(--red-light);color:var(--red);border-left:3px solid var(--red)}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--r-sm);padding:7px 12px}
+.search-box input{border:none;background:none;outline:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--gray-800);width:200px}
+.search-box input::placeholder{color:var(--gray-400)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--gray-400)}
+.empty-state .icon{font-size:32px;margin-bottom:10px}
+.empty-state p{font-size:13.5px}
+.tag{display:inline-block;background:var(--teal-light);color:var(--teal-dark);font-size:11px;padding:2px 7px;border-radius:4px;font-weight:500}
+#toast{position:fixed;bottom:24px;right:24px;z-index:2000;background:var(--gray-800);color:#fff;padding:12px 18px;border-radius:var(--r);font-size:13.5px;box-shadow:var(--shadow-lg);transform:translateY(80px);opacity:0;transition:transform .25s ease,opacity .25s ease;pointer-events:none;max-width:320px}
+#toast.show{transform:translateY(0);opacity:1}
+#toast.success{background:var(--green)}
+#toast.error{background:var(--red)}
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-row td{text-align:center;padding:28px;color:var(--gray-400)}
+/* Report */
+.report-wrap{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--r);padding:40px;max-width:820px;margin:0 auto}
+.report-header{border-bottom:2px solid var(--teal);padding-bottom:20px;margin-bottom:28px;display:flex;justify-content:space-between;align-items:flex-start}
+.r-logo{font-family:'DM Serif Display',serif;font-size:24px;color:var(--teal-dark)}
+.r-logo-sub{font-size:11px;color:var(--gray-400);letter-spacing:.07em;text-transform:uppercase}
+.r-meta{text-align:right;font-size:12px;color:var(--gray-400);line-height:1.7}
+.r-meta strong{display:block;font-size:15px;color:var(--gray-800);font-weight:600}
+.r-section{margin-bottom:28px}
+.r-section-title{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--teal);border-bottom:1px solid var(--teal-light);padding-bottom:6px;margin-bottom:14px}
+.r-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.r-kpi{background:var(--gray-50);border-radius:var(--r-sm);padding:12px 14px;border-left:3px solid var(--teal)}
+.r-kpi.gold{border-color:var(--gold)}
+.r-kpi.green{border-color:var(--green)}
+.r-kpi .val{font-size:20px;font-weight:600;color:var(--gray-800)}
+.r-kpi .lbl{font-size:11px;color:var(--gray-400);margin-top:2px}
+.menu-toggle{display:none;width:36px;height:36px;border:none;background:var(--gray-100);border-radius:var(--r-sm);cursor:pointer;align-items:center;justify-content:center;font-size:16px;color:var(--gray-600)}
+/* User management */
+.role-badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.role-admin{background:#EDE9FE;color:#5B21B6}
+.role-manager{background:var(--teal-light);color:var(--teal-dark)}
+.role-staff{background:var(--gray-100);color:var(--gray-600)}
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}.form-row,.form-row.three{grid-template-columns:1fr}.r-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.topbar{padding:0 16px}.content{padding:16px}.kpi-grid{grid-template-columns:1fr 1fr}.menu-toggle{display:flex!important}}
+@media print{.sidebar,.topbar,.topbar-actions,.no-print{display:none!important}.main{margin-left:0!important}.content{padding:0!important}.panel{display:block!important}.panel:not(#panel-report){display:none!important}body{background:#fff!important}.report-wrap{border:none!important;box-shadow:none!important;padding:16px!important;max-width:100%!important}.r-kpis{break-inside:avoid}.r-section{break-inside:avoid}table{font-size:11px!important}thead th{background:#f0f0f0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}.r-kpi{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">+</div>
+    <div class="logo-name">MediGrace</div>
+    <div class="logo-sub">BD Tracker</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" onclick="showPanel('dashboard',this)"><span class="nav-icon">&#9632;</span>Dashboard</button>
+    <div class="nav-section">BD Management</div>
+    <button class="nav-item" onclick="showPanel('companies',this)"><span class="nav-icon">&#9673;</span>Companies</button>
+    <button class="nav-item" onclick="showPanel('pipeline',this)"><span class="nav-icon">&#9654;</span>Pipeline</button>
+    <button class="nav-item" onclick="showPanel('activities',this)"><span class="nav-icon">&#9998;</span>Activity Log</button>
+    <button class="nav-item" onclick="showPanel('proposals',this)"><span class="nav-icon">&#9636;</span>Proposals</button>
+    <button class="nav-item" onclick="showPanel('followups',this)"><span class="nav-icon">&#8987;</span>Follow-Ups <span class="nav-badge" id="fu-badge">0</span></button>
+    <div class="nav-section">Reports</div>
+    <button class="nav-item" onclick="showPanel('report',this)"><span class="nav-icon">&#128438;</span>Print Report</button>
+    {% if user.role == 'admin' %}
+    <div class="nav-section">Admin</div>
+    <button class="nav-item" onclick="showPanel('users',this)"><span class="nav-icon">&#128100;</span>User Management</button>
+    {% endif %}
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-info">
+      <div class="user-avatar">{{ user.full_name[:2].upper() }}</div>
+      <div><div class="user-name">{{ user.full_name.split()[0] }}</div><div class="user-role">{{ user.role.capitalize() }}</div></div>
+    </div>
+    <a href="/logout" class="logout-btn">&#8594; Sign Out</a>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <button class="menu-toggle no-print" id="menuToggle" onclick="document.getElementById('sidebar').classList.toggle('open')">&#9776;</button>
+    <div style="flex:1">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-sub" id="topbar-sub">BD overview for MediGrace Medical Centre</div>
+    </div>
+    <div class="topbar-actions no-print">
+      <button class="btn btn-secondary btn-sm" onclick="openModal('modal-export')">&#8615; Export</button>
+      <button class="btn btn-primary btn-sm" onclick="openModal('modal-quickadd')">+ Quick Add</button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Companies</div><div class="kpi-value" id="kpi-companies">—</div><div class="kpi-sub">In directory</div><div class="kpi-icon">&#9673;</div></div>
+        <div class="kpi-card gold"><div class="kpi-label">Active Pipeline</div><div class="kpi-value" id="kpi-pipeline">—</div><div class="kpi-sub">Open deals</div><div class="kpi-icon">&#9654;</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Proposals Pending</div><div class="kpi-value" id="kpi-proposals">—</div><div class="kpi-sub">Awaiting response</div><div class="kpi-icon">&#9636;</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Follow-Ups Due</div><div class="kpi-value" id="kpi-followups">—</div><div class="kpi-sub">Within 7 days</div><div class="kpi-icon">&#8987;</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Pipeline by Stage</div></div><div class="card-body" id="dash-stages"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Upcoming Follow-Ups</div><button class="btn btn-ghost btn-sm no-print" onclick="showPanel('followups',document.querySelector('[onclick*=followups]'))">View all</button></div><div class="card-body-flush" id="dash-followups"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><div class="card-header"><div class="card-title">Recent Activity</div><button class="btn btn-ghost btn-sm no-print" onclick="showPanel('activities',document.querySelector('[onclick*=activities]'))">View all</button></div><div class="card-body-flush" id="dash-activity"></div></div>
+        <div class="card"><div class="card-header"><div class="card-title">Proposal Status</div></div><div class="card-body" id="dash-prop-status"></div></div>
+      </div>
+    </div>
+
+    <!-- COMPANIES -->
+    <div class="panel" id="panel-companies">
+      <div class="flex-between no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div class="search-box"><span style="color:var(--gray-400)">&#128269;</span><input type="text" id="company-search" placeholder="Search companies, contacts..." oninput="loadCompanies()"></div>
+        <button class="btn btn-primary" onclick="openModal('modal-company')">+ Add Company</button>
+      </div>
+      <div class="card card-body-flush">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Company</th><th>Industry</th><th>Country</th><th>Primary Contact</th><th>Source</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+          <tbody id="companies-tbody"><tr><td colspan="7" class="loading-row">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- PIPELINE -->
+    <div class="panel" id="panel-pipeline">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;gap:12px;flex-wrap:wrap" class="no-print">
+        <div class="filter-bar" id="pipe-filters" style="margin:0">
+          <button class="filter-btn active" onclick="setPipeFilter('all',this)">All</button>
+          <button class="filter-btn" onclick="setPipeFilter('Prospecting',this)">Prospecting</button>
+          <button class="filter-btn" onclick="setPipeFilter('Outreach',this)">Outreach</button>
+          <button class="filter-btn" onclick="setPipeFilter('Meeting Scheduled',this)">Meeting</button>
+          <button class="filter-btn" onclick="setPipeFilter('Proposal Sent',this)">Proposal Sent</button>
+          <button class="filter-btn" onclick="setPipeFilter('Negotiation',this)">Negotiation</button>
+          <button class="filter-btn" onclick="setPipeFilter('Closed Won',this)">Won</button>
+          <button class="filter-btn" onclick="setPipeFilter('Closed Lost',this)">Lost</button>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-pipeline')">+ Add Deal</button>
+      </div>
+      <div class="card card-body-flush">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Company</th><th>Contact</th><th>Stage</th><th>Priority</th><th>Value (GHS)</th><th>Follow-Up</th><th>Days Idle</th><th>Owner</th><th class="no-print">Actions</th></tr></thead>
+          <tbody id="pipeline-tbody"><tr><td colspan="9" class="loading-row">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ACTIVITIES -->
+    <div class="panel" id="panel-activities">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px" class="no-print">
+        <div class="tab-bar" style="margin:0;border:none">
+          <button class="tab-btn active" onclick="setActFilter('all',this)">All</button>
+          <button class="tab-btn" onclick="setActFilter('Call',this)">Calls</button>
+          <button class="tab-btn" onclick="setActFilter('Email',this)">Emails</button>
+          <button class="tab-btn" onclick="setActFilter('Meeting',this)">Meetings</button>
+          <button class="tab-btn" onclick="setActFilter('Follow-Up',this)">Follow-Ups</button>
+          <button class="tab-btn" onclick="setActFilter('LinkedIn',this)">LinkedIn</button>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-activity')">+ Log Activity</button>
+      </div>
+      <div class="card"><div class="card-body"><div class="timeline" id="activity-timeline"><div class="loading-row" style="text-align:center;padding:28px;color:var(--gray-400)">Loading...</div></div></div></div>
+    </div>
+
+    <!-- PROPOSALS -->
+    <div class="panel" id="panel-proposals">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px" class="no-print">
+        <div style="display:flex;gap:10px">
+          <div class="kpi-card" style="padding:10px 16px;margin:0;min-width:140px;box-shadow:none"><div class="kpi-label">Total Value</div><div class="kpi-value" style="font-size:17px" id="prop-total">GHS —</div></div>
+          <div class="kpi-card gold" style="padding:10px 16px;margin:0;min-width:140px;box-shadow:none"><div class="kpi-label">Weighted Value</div><div class="kpi-value" style="font-size:17px" id="prop-weighted">GHS —</div></div>
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-proposal')">+ New Proposal</button>
+      </div>
+      <div class="card card-body-flush">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Ref</th><th>Company</th><th>Value (GHS)</th><th>Sent</th><th>Deadline</th><th>Status</th><th>Win %</th><th>Outcome</th><th>Owner</th><th class="no-print">Actions</th></tr></thead>
+          <tbody id="proposals-tbody"><tr><td colspan="10" class="loading-row">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- FOLLOW-UPS -->
+    <div class="panel" id="panel-followups">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><div class="card-title" style="color:var(--red)">&#9888; Overdue</div></div>
+          <div class="card-body-flush"><div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Due Date</th><th>Stage</th></tr></thead><tbody id="overdue-tbody"></tbody></table></div></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title" style="color:var(--amber)">Due This Week</div></div>
+          <div class="card-body-flush"><div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Due Date</th><th>Stage</th></tr></thead><tbody id="thisweek-tbody"></tbody></table></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="card-title">Upcoming — Next 30 Days</div></div>
+        <div class="card-body-flush"><div class="table-wrap"><table><thead><tr><th>Company</th><th>Contact</th><th>Due Date</th><th>Stage</th><th>Priority</th><th>Owner</th></tr></thead><tbody id="upcoming-tbody"></tbody></table></div></div>
+      </div>
+    </div>
+
+    <!-- REPORT -->
+    <div class="panel" id="panel-report">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px" class="no-print">
+        <div style="display:flex;gap:10px;align-items:center">
+          <select class="form-control" id="report-period" style="width:160px" onchange="loadReport()">
+            <option value="week">This Week</option>
+            <option value="month" selected>This Month</option>
+            <option value="quarter">This Quarter</option>
+            <option value="year">This Year</option>
+          </select>
+        </div>
+        <button class="btn btn-gold" onclick="window.print()">&#128438; Print / Save as PDF</button>
+      </div>
+      <div class="report-wrap" id="report-content"><div style="text-align:center;padding:40px;color:var(--gray-400)">Loading report...</div></div>
+    </div>
+
+    <!-- USER MANAGEMENT (admin only) -->
+    {% if user.role == 'admin' %}
+    <div class="panel" id="panel-users">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px" class="no-print">
+        <div class="alert alert-info" style="margin:0;flex:1;margin-right:12px"><span>&#9432;</span> Only administrators can create or manage users.</div>
+        <button class="btn btn-primary" onclick="openModal('modal-user')">+ Add User</button>
+      </div>
+      <div class="card card-body-flush">
+        <div class="table-wrap"><table>
+          <thead><tr><th>Full Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th class="no-print">Actions</th></tr></thead>
+          <tbody id="users-tbody"><tr><td colspan="6" class="loading-row">Loading...</td></tr></tbody>
+        </table></div>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-company">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="company-modal-title">Add Company</div><button class="modal-close" onclick="closeModal('modal-company')">&#10005;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="c-id">
+      <div class="form-row"><div class="form-group"><label>Company Name *</label><input class="form-control" id="c-name" placeholder="e.g. Accra General Hospital"></div><div class="form-group"><label>Industry</label><select class="form-control" id="c-industry"><option>Healthcare</option><option>Pharmaceuticals</option><option>Insurance</option><option>NGO / Development</option><option>Government</option><option>Corporate</option><option>Education</option><option>Other</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Country</label><input class="form-control" id="c-country" value="Ghana"></div><div class="form-group"><label>City</label><input class="form-control" id="c-city" placeholder="e.g. Accra"></div></div>
+      <div class="form-row"><div class="form-group"><label>Primary Contact</label><input class="form-control" id="c-contact" placeholder="Full name"></div><div class="form-group"><label>Email</label><input class="form-control" id="c-email" type="email" placeholder="name@company.com"></div></div>
+      <div class="form-row"><div class="form-group"><label>Phone</label><input class="form-control" id="c-phone" placeholder="+233 ..."></div><div class="form-group"><label>Website</label><input class="form-control" id="c-website" placeholder="www.company.com"></div></div>
+      <div class="form-row"><div class="form-group"><label>Source</label><select class="form-control" id="c-source"><option>Referral</option><option>LinkedIn</option><option>Cold Outreach</option><option>Conference</option><option>Website</option><option>Partner</option><option>Industry Event</option><option>Other</option></select></div><div class="form-group"><label>Relationship Status</label><select class="form-control" id="c-status"><option>New</option><option>Active</option><option>Inactive</option><option>Client</option><option>Partner</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label>Notes</label><textarea class="form-control" id="c-notes" placeholder="Background, context..."></textarea></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-company')">Cancel</button><button class="btn btn-primary" id="company-save-btn" onclick="saveCompany()">Save Company</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-pipeline">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="pipeline-modal-title">Add Pipeline Deal</div><button class="modal-close" onclick="closeModal('modal-pipeline')">&#10005;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="p-id">
+      <div class="form-row"><div class="form-group"><label>Company *</label><input class="form-control" id="p-company" placeholder="Company name"></div><div class="form-group"><label>Key Contact</label><input class="form-control" id="p-contact" placeholder="Contact person"></div></div>
+      <div class="form-row"><div class="form-group"><label>Stage</label><select class="form-control" id="p-stage"><option>Prospecting</option><option>Outreach</option><option>Meeting Scheduled</option><option>Proposal Sent</option><option>Negotiation</option><option>Closed Won</option><option>Closed Lost</option></select></div><div class="form-group"><label>Priority</label><select class="form-control" id="p-priority"><option>Hot Lead</option><option>Warm Lead</option><option>Cold Lead</option><option>On Hold</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Deal Value (GHS)</label><input class="form-control" id="p-value" type="number" placeholder="0.00" min="0"></div><div class="form-group"><label>Industry</label><input class="form-control" id="p-industry" placeholder="e.g. Healthcare"></div></div>
+      <div class="form-row"><div class="form-group"><label>First Contact Date</label><input class="form-control" id="p-first-contact" type="date"></div><div class="form-group"><label>Next Follow-Up Date</label><input class="form-control" id="p-followup" type="date"></div></div>
+      <div class="form-row full"><div class="form-group"><label>Notes</label><textarea class="form-control" id="p-notes" placeholder="Key details, pain points, decision makers..."></textarea></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-pipeline')">Cancel</button><button class="btn btn-primary" id="pipeline-save-btn" onclick="savePipeline()">Save Deal</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-activity">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Log Activity</div><button class="modal-close" onclick="closeModal('modal-activity')">&#10005;</button></div>
+    <div class="modal-body">
+      <div class="form-row"><div class="form-group"><label>Company *</label><input class="form-control" id="a-company" placeholder="Company name"></div><div class="form-group"><label>Contact Person</label><input class="form-control" id="a-contact" placeholder="Name"></div></div>
+      <div class="form-row"><div class="form-group"><label>Activity Type</label><select class="form-control" id="a-type"><option>Call</option><option>Email</option><option>Meeting</option><option>Demo</option><option>Proposal Presented</option><option>Follow-Up</option><option>Site Visit</option><option>Conference</option><option>LinkedIn</option><option>WhatsApp</option></select></div><div class="form-group"><label>Date</label><input class="form-control" id="a-date" type="date"></div></div>
+      <div class="form-row"><div class="form-group"><label>Outcome</label><select class="form-control" id="a-outcome"><option>Positive</option><option>Neutral</option><option>Negative</option><option>No Response</option><option>Rescheduled</option></select></div><div class="form-group"><label>Next Follow-Up Date</label><input class="form-control" id="a-followup" type="date"></div></div>
+      <div class="form-row full"><div class="form-group"><label>Summary / Notes *</label><textarea class="form-control" id="a-notes" placeholder="What was discussed? Key outcomes?"></textarea></div></div>
+      <div class="form-row full"><div class="form-group"><label>Action Items</label><input class="form-control" id="a-actions" placeholder="e.g. Send revised proposal by Friday"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-activity')">Cancel</button><button class="btn btn-primary" onclick="saveActivity()">Log Activity</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-proposal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="proposal-modal-title">New Proposal</div><button class="modal-close" onclick="closeModal('modal-proposal')">&#10005;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="pr-id">
+      <div class="form-row"><div class="form-group"><label>Company *</label><input class="form-control" id="pr-company" placeholder="Company name"></div><div class="form-group"><label>Contact Person</label><input class="form-control" id="pr-contact" placeholder="Name"></div></div>
+      <div class="form-row"><div class="form-group"><label>Proposal Value (GHS) *</label><input class="form-control" id="pr-value" type="number" placeholder="0.00" min="0"></div><div class="form-group"><label>Date Sent</label><input class="form-control" id="pr-date" type="date"></div></div>
+      <div class="form-row"><div class="form-group"><label>Response Deadline</label><input class="form-control" id="pr-deadline" type="date"></div><div class="form-group"><label>Status</label><select class="form-control" id="pr-status"><option>Pending</option><option>Under Review</option><option>Accepted</option><option>Rejected</option><option>Revised</option><option>Withdrawn</option></select></div></div>
+      <div class="form-row"><div class="form-group"><label>Win Probability (%)</label><input class="form-control" id="pr-prob" type="number" min="0" max="100" placeholder="50"></div><div class="form-group"><label>Outcome</label><select class="form-control" id="pr-outcome"><option>In Progress</option><option>Won</option><option>Lost</option><option>On Hold</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label>Notes</label><textarea class="form-control" id="pr-notes" placeholder="Key notes about this proposal..."></textarea></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-proposal')">Cancel</button><button class="btn btn-primary" id="proposal-save-btn" onclick="saveProposal()">Save Proposal</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-quickadd">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header"><div class="modal-title">Quick Add</div><button class="modal-close" onclick="closeModal('modal-quickadd')">&#10005;</button></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:14px 16px;text-align:left" onclick="closeModal('modal-quickadd');openModal('modal-company')"><span style="font-size:18px">&#9673;</span><div><div style="font-weight:500">Add Company</div><div style="font-size:12px;color:var(--gray-400)">Add to your company directory</div></div></button>
+      <button class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:14px 16px;text-align:left" onclick="closeModal('modal-quickadd');openModal('modal-pipeline')"><span style="font-size:18px">&#9654;</span><div><div style="font-weight:500">Add Pipeline Deal</div><div style="font-size:12px;color:var(--gray-400)">Track a new opportunity</div></div></button>
+      <button class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:14px 16px;text-align:left" onclick="closeModal('modal-quickadd');openModal('modal-activity')"><span style="font-size:18px">&#9998;</span><div><div style="font-weight:500">Log Activity</div><div style="font-size:12px;color:var(--gray-400)">Record a call, email or meeting</div></div></button>
+      <button class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:14px 16px;text-align:left" onclick="closeModal('modal-quickadd');openModal('modal-proposal')"><span style="font-size:18px">&#9636;</span><div><div style="font-weight:500">New Proposal</div><div style="font-size:12px;color:var(--gray-400)">Register a sent proposal</div></div></button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-export">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-header"><div class="modal-title">Export Data</div><button class="modal-close" onclick="closeModal('modal-export')">&#10005;</button></div>
+    <div class="modal-body" style="display:flex;flex-direction:column;gap:8px">
+      <a class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:13px 16px" href="/api/export/companies" onclick="closeModal('modal-export')"><span>&#9673;</span> Companies (CSV)</a>
+      <a class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:13px 16px" href="/api/export/pipeline" onclick="closeModal('modal-export')"><span>&#9654;</span> Pipeline (CSV)</a>
+      <a class="btn btn-secondary" style="justify-content:flex-start;gap:14px;padding:13px 16px" href="/api/export/proposals" onclick="closeModal('modal-export')"><span>&#9636;</span> Proposals (CSV)</a>
+    </div>
+  </div>
+</div>
+
+{% if user.role == 'admin' %}
+<div class="modal-overlay" id="modal-user">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="user-modal-title">Add User</div><button class="modal-close" onclick="closeModal('modal-user')">&#10005;</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="u-id">
+      <div class="form-row"><div class="form-group"><label>Full Name *</label><input class="form-control" id="u-fullname" placeholder="e.g. Kofi Mensah"></div><div class="form-group"><label>Username *</label><input class="form-control" id="u-username" placeholder="e.g. kmensah"></div></div>
+      <div class="form-row"><div class="form-group"><label>Email *</label><input class="form-control" id="u-email" type="email" placeholder="name@mediagrace.gh"></div><div class="form-group"><label>Role</label><select class="form-control" id="u-role"><option value="staff">Staff</option><option value="manager">Manager</option><option value="admin">Admin</option></select></div></div>
+      <div class="form-row full"><div class="form-group"><label>Password <span id="u-pw-hint" style="color:var(--gray-400);font-weight:400">(required for new users)</span></label><input class="form-control" id="u-password" type="password" placeholder="Minimum 8 characters"></div></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('modal-user')">Cancel</button><button class="btn btn-primary" id="user-save-btn" onclick="saveUser()">Create User</button></div>
+  </div>
+</div>
+{% endif %}
+
+<script>
+var currentPanel = 'dashboard';
+var pipeFilter = 'all';
+var actFilter = 'all';
+
+var panelMeta = {
+  dashboard: {title:'Dashboard',sub:'BD overview for MediGrace Medical Centre'},
+  companies:  {title:'Company Directory',sub:'All organisations you are tracking'},
+  pipeline:   {title:'Pipeline',sub:'Track every deal from prospect to close'},
+  activities: {title:'Activity Log',sub:'Every interaction recorded in one place'},
+  proposals:  {title:'Proposals',sub:'Register and track all proposals sent'},
+  followups:  {title:'Follow-Ups',sub:'Never let a lead go cold'},
+  report:     {title:'Print Report',sub:'Generate and print professional reports'},
+  users:      {title:'User Management',sub:'Manage team access to the BD Tracker'}
+};
+
+function showPanel(id, el) {
+  document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('active')});
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});
+  var panel = document.getElementById('panel-'+id);
+  if (panel) panel.classList.add('active');
+  if (el) el.classList.add('active');
+  var m = panelMeta[id] || {};
+  document.getElementById('topbar-title').textContent = m.title || id;
+  document.getElementById('topbar-sub').textContent = m.sub || '';
+  currentPanel = id;
+  if (window.innerWidth < 700) document.getElementById('sidebar').classList.remove('open');
+  loadPanel(id);
+}
+
+function loadPanel(id) {
+  if (id==='dashboard') loadDashboard();
+  else if (id==='companies') loadCompanies();
+  else if (id==='pipeline') loadPipeline();
+  else if (id==='activities') loadActivities();
+  else if (id==='proposals') loadProposals();
+  else if (id==='followups') loadFollowups();
+  else if (id==='report') loadReport();
+  else if (id==='users') loadUsers();
+}
+
+// ─── API ───────────────────────────────────────────────────────
+function api(url, opts) {
+  opts = opts || {};
+  opts.headers = opts.headers || {};
+  if (opts.body && typeof opts.body === 'object') {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(opts.body);
+  }
+  return fetch(url, opts).then(function(r){
+    if (!r.ok) return r.json().then(function(d){throw new Error(d.error||'Server error')});
+    return r.json();
+  });
+}
+
+// ─── HELPERS ───────────────────────────────────────────────────
+function fmtDate(s) {
+  if (!s) return '—';
+  var d = new Date(s + (s.length===10 ? 'T00:00:00' : ''));
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function fmtGHS(n) {
+  if (!n && n!==0) return '—';
+  return 'GHS ' + Number(n).toLocaleString('en-GH',{minimumFractionDigits:0,maximumFractionDigits:0});
+}
+function daysDiff(s) {
+  if (!s) return null;
+  var now = new Date(); now.setHours(0,0,0,0);
+  var d = new Date(s+'T00:00:00'); d.setHours(0,0,0,0);
+  return Math.round((d-now)/86400000);
+}
+function stageBadge(s) {
+  var m = {'Prospecting':'badge-gray','Outreach':'badge-amber','Meeting Scheduled':'badge-teal','Proposal Sent':'badge-gold','Negotiation':'badge-teal','Closed Won':'badge-green','Closed Lost':'badge-red'};
+  return '<span class="badge '+(m[s]||'badge-gray')+'">'+s+'</span>';
+}
+function priBadge(p) {
+  var m = {'Hot Lead':'badge-red','Warm Lead':'badge-amber','Cold Lead':'badge-gray','On Hold':'badge-teal'};
+  return '<span class="badge '+(m[p]||'badge-gray')+'">'+p+'</span>';
+}
+function statusBadge(s) {
+  var m = {'Pending':'badge-amber','Under Review':'badge-teal','Accepted':'badge-green','Rejected':'badge-red','Revised':'badge-gold','Withdrawn':'badge-gray'};
+  return '<span class="badge '+(m[s]||'badge-gray')+'">'+s+'</span>';
+}
+function outcomeBadge(o) {
+  var m = {'Won':'badge-green','Lost':'badge-red','In Progress':'badge-teal','On Hold':'badge-gray'};
+  return '<span class="badge '+(m[o]||'badge-gray')+'">'+o+'</span>';
+}
+function coBadge(s) {
+  var m = {'New':'badge-amber','Active':'badge-teal','Inactive':'badge-gray','Client':'badge-green','Partner':'badge-gold','Churned':'badge-red'};
+  return '<span class="badge '+(m[s]||'badge-gray')+'">'+s+'</span>';
+}
+function actDotClass(t) {
+  var m = {'Call':'background:var(--teal-light)','Email':'background:var(--gold-light)','Meeting':'background:var(--green-light)','LinkedIn':'background:#E8F0FE'};
+  return m[t]||'background:var(--gray-100)';
+}
+function actIcon(t) {
+  var m = {'Call':'&#9742;','Email':'&#9993;','Meeting':'&#9997;','Demo':'&#128187;','LinkedIn':'in','WhatsApp':'&#128172;','Follow-Up':'&#8634;','Site Visit':'&#128205;','Conference':'&#127891;','Proposal Presented':'&#9636;'};
+  return m[t]||'&#9998;';
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────
+function toast(msg, type) {
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show' + (type?' '+type:'');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function(){t.classList.remove('show')},3000);
+}
+
+// ─── MODALS ────────────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('open')});
+});
+
+// ─── DASHBOARD ─────────────────────────────────────────────────
+function loadDashboard() {
+  api('/api/dashboard').then(function(d){
+    var k = d.kpis;
+    document.getElementById('kpi-companies').textContent = k.companies;
+    document.getElementById('kpi-pipeline').textContent = k.pipeline;
+    document.getElementById('kpi-proposals').textContent = k.proposals_pending;
+    document.getElementById('kpi-followups').textContent = k.followups_due;
+    document.getElementById('fu-badge').textContent = k.followups_due;
+
+    // Stages
+    var stages = ['Prospecting','Outreach','Meeting Scheduled','Proposal Sent','Negotiation','Closed Won','Closed Lost'];
+    var colors = ['#9CA3AF','#E07B20','#1A9E9E','#C8973A','#0D6E6E','#1E7B46','#C0392B'];
+    var total = Object.values(d.stage_counts).reduce(function(a,b){return a+b},0)||1;
+    var html = '';
+    stages.forEach(function(s,i){
+      var cnt = d.stage_counts[s]||0;
+      var pct = Math.round(cnt/total*100);
+      html += '<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>'+s+'</span><span style="color:var(--gray-400)">'+cnt+'</span></div><div class="progress"><div class="progress-bar" style="width:'+pct+'%;background:'+colors[i]+'"></div></div></div>';
+    });
+    document.getElementById('dash-stages').innerHTML = html;
+
+    // Follow-ups
+    var allFu = (d.overdue_followups||[]).concat(d.upcoming_followups||[]).slice(0,6);
+    if (allFu.length) {
+      var fuHtml = '<table><thead><tr><th>Company</th><th>Due</th><th>Stage</th></tr></thead><tbody>';
+      allFu.forEach(function(p){
+        var diff = daysDiff(p.followup);
+        var dateCell = diff < 0 ? '<span style="color:var(--red)">'+fmtDate(p.followup)+' (OD)</span>' : fmtDate(p.followup);
+        fuHtml += '<tr><td style="font-weight:500">'+p.company+'</td><td>'+dateCell+'</td><td>'+stageBadge(p.stage)+'</td></tr>';
+      });
+      fuHtml += '</tbody></table>';
+      document.getElementById('dash-followups').innerHTML = fuHtml;
+    } else {
+      document.getElementById('dash-followups').innerHTML = '<div class="empty-state"><div class="icon">&#10003;</div><p>No follow-ups due soon</p></div>';
+    }
+
+    // Activity
+    if (d.recent_activities && d.recent_activities.length) {
+      var aHtml = '<table><thead><tr><th>Company</th><th>Type</th><th>Date</th><th>Outcome</th></tr></thead><tbody>';
+      d.recent_activities.forEach(function(a){
+        var oBadge = {'Positive':'badge-green','Neutral':'badge-gray','Negative':'badge-red','No Response':'badge-amber','Rescheduled':'badge-teal'};
+        aHtml += '<tr><td style="font-weight:500">'+a.company+'</td><td><span class="badge badge-gray">'+a.type+'</span></td><td>'+fmtDate(a.date)+'</td><td><span class="badge '+(oBadge[a.outcome]||'badge-gray')+'">'+a.outcome+'</span></td></tr>';
+      });
+      aHtml += '</tbody></table>';
+      document.getElementById('dash-activity').innerHTML = aHtml;
+    } else {
+      document.getElementById('dash-activity').innerHTML = '<div class="empty-state"><p>No activities yet</p></div>';
+    }
+
+    // Proposal status
+    var ps = d.proposal_status;
+    var psHtml = '';
+    ['Pending','Under Review','Accepted','Rejected','Revised'].forEach(function(s){
+      psHtml += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">'+statusBadge(s)+'<span style="font-weight:600">'+(ps[s]||0)+'</span></div>';
+    });
+    document.getElementById('dash-prop-status').innerHTML = psHtml;
+  }).catch(function(e){toast('Error loading dashboard: '+e.message,'error')});
+}
+
+// ─── COMPANIES ─────────────────────────────────────────────────
+function loadCompanies() {
+  var q = document.getElementById('company-search') ? document.getElementById('company-search').value : '';
+  api('/api/companies?q='+encodeURIComponent(q)).then(function(list){
+    var html = '';
+    if (!list.length) {
+      html = '<tr><td colspan="7"><div class="empty-state"><p>No companies found. Add your first company.</p></div></td></tr>';
+    } else {
+      list.forEach(function(c){
+        html += '<tr><td><div style="font-weight:500">'+c.name+'</div><div style="font-size:12px;color:var(--gray-400)">'+(c.city||'')+(c.city&&c.country?', ':'')+c.country+'</div></td>';
+        html += '<td>'+c.industry+'</td><td>'+c.country+'</td>';
+        html += '<td><div>'+c.contact+'</div><div style="font-size:12px;color:var(--gray-400)">'+c.email+'</div></td>';
+        html += '<td><span class="tag">'+(c.source||'—')+'</span></td>';
+        html += '<td>'+coBadge(c.status)+'</td>';
+        html += '<td class="no-print" style="white-space:nowrap">';
+        html += '<button class="btn btn-warn btn-sm" style="margin-right:4px" onclick="editCompany('+JSON.stringify(c).replace(/"/g,'&quot;')+')">Edit</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'companies\','+c.id+')">Remove</button>';
+        html += '</td></tr>';
+      });
+    }
+    document.getElementById('companies-tbody').innerHTML = html;
+  });
+}
+
+function editCompany(c) {
+  document.getElementById('company-modal-title').textContent = 'Edit Company';
+  document.getElementById('company-save-btn').textContent = 'Update Company';
+  document.getElementById('c-id').value = c.id;
+  document.getElementById('c-name').value = c.name||'';
+  document.getElementById('c-industry').value = c.industry||'Healthcare';
+  document.getElementById('c-country').value = c.country||'Ghana';
+  document.getElementById('c-city').value = c.city||'';
+  document.getElementById('c-contact').value = c.contact||'';
+  document.getElementById('c-email').value = c.email||'';
+  document.getElementById('c-phone').value = c.phone||'';
+  document.getElementById('c-website').value = c.website||'';
+  document.getElementById('c-source').value = c.source||'Referral';
+  document.getElementById('c-status').value = c.status||'Active';
+  document.getElementById('c-notes').value = c.notes||'';
+  openModal('modal-company');
+}
+
+function saveCompany() {
+  var name = document.getElementById('c-name').value.trim();
+  if (!name) { toast('Company name is required','error'); return; }
+  var id = document.getElementById('c-id').value;
+  var data = {name:name,industry:document.getElementById('c-industry').value,country:document.getElementById('c-country').value,city:document.getElementById('c-city').value,contact:document.getElementById('c-contact').value,email:document.getElementById('c-email').value,phone:document.getElementById('c-phone').value,website:document.getElementById('c-website').value,source:document.getElementById('c-source').value,status:document.getElementById('c-status').value,notes:document.getElementById('c-notes').value};
+  var url = id ? '/api/companies/'+id : '/api/companies';
+  var method = id ? 'PUT' : 'POST';
+  api(url,{method:method,body:data}).then(function(){
+    closeModal('modal-company');
+    toast(id ? 'Company updated' : 'Company added','success');
+    resetCompanyForm();
+    loadCompanies();
+    if(currentPanel==='dashboard') loadDashboard();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+function resetCompanyForm() {
+  document.getElementById('company-modal-title').textContent='Add Company';
+  document.getElementById('company-save-btn').textContent='Save Company';
+  ['c-id','c-name','c-city','c-contact','c-email','c-phone','c-website','c-notes'].forEach(function(id){document.getElementById(id).value='';});
+  document.getElementById('c-country').value='Ghana';
+}
+
+// ─── PIPELINE ──────────────────────────────────────────────────
+function setPipeFilter(f,el) {
+  pipeFilter=f;
+  document.querySelectorAll('#pipe-filters .filter-btn').forEach(function(b){b.classList.remove('active')});
+  if(el)el.classList.add('active');
+  loadPipeline();
+}
+
+function loadPipeline() {
+  api('/api/pipeline?stage='+pipeFilter).then(function(list){
+    var html = '';
+    if (!list.length) {
+      html='<tr><td colspan="9"><div class="empty-state"><p>No deals found.</p></div></td></tr>';
+    } else {
+      list.forEach(function(p){
+        var diff = p.last_contact ? Math.abs(daysDiff(p.last_contact)) : '—';
+        var idleStr = typeof diff==='number' ? diff+' days' : diff;
+        var fuDiff = daysDiff(p.followup);
+        var fuStr = p.followup ? (fuDiff<0 ? '<span style="color:var(--red)">'+fmtDate(p.followup)+' (OD)</span>' : fmtDate(p.followup)) : '—';
+        html += '<tr><td><div style="font-weight:500">'+p.company+'</div><div style="font-size:12px;color:var(--gray-400)">'+(p.industry||'')+'</div></td>';
+        html += '<td>'+p.contact+'</td><td>'+stageBadge(p.stage)+'</td><td>'+priBadge(p.priority)+'</td>';
+        html += '<td style="text-align:right">'+fmtGHS(p.value)+'</td><td>'+fuStr+'</td><td>'+idleStr+'</td>';
+        html += '<td style="font-size:12px;color:var(--gray-400)">'+(p.owner_name||'—')+'</td>';
+        html += '<td class="no-print" style="white-space:nowrap">';
+        html += '<button class="btn btn-warn btn-sm" style="margin-right:4px" onclick="editPipeline('+JSON.stringify(p).replace(/"/g,'&quot;')+')">Edit</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="deleteItem(\'pipeline\','+p.id+')">Remove</button>';
+        html += '</td></tr>';
+      });
+    }
+    document.getElementById('pipeline-tbody').innerHTML = html;
+  });
+}
+
+function editPipeline(p) {
+  document.getElementById('pipeline-modal-title').textContent='Edit Deal';
+  document.getElementById('pipeline-save-btn').textContent='Update Deal';
+  document.getElementById('p-id').value=p.id;
+  document.getElementById('p-company').value=p.company||'';
+  document.getElementById('p-contact').value=p.contact||'';
+  document.getElementById('p-stage').value=p.stage||'Prospecting';
+  document.getElementById('p-priority').value=p.priority||'Warm Lead';
+  document.getElementById('p-value').value=p.value||'';
+  document.getElementById('p-industry').value=p.industry||'';
+  document.getElementById('p-first-contact').value=p.first_contact||'';
+  document.getElementById('p-followup').value=p.followup||'';
+  document.getElementById('p-notes').value=p.notes||'';
+  openModal('modal-pipeline');
+}
+
+function savePipeline() {
+  var co = document.getElementById('p-company').value.trim();
+  if (!co){toast('Company name required','error');return;}
+  var id=document.getElementById('p-id').value;
+  var data={company:co,contact:document.getElementById('p-contact').value,stage:document.getElementById('p-stage').value,priority:document.getElementById('p-priority').value,value:parseFloat(document.getElementById('p-value').value)||0,industry:document.getElementById('p-industry').value,first_contact:document.getElementById('p-first-contact').value,followup:document.getElementById('p-followup').value,notes:document.getElementById('p-notes').value};
+  var url=id?'/api/pipeline/'+id:'/api/pipeline';
+  var method=id?'PUT':'POST';
+  api(url,{method:method,body:data}).then(function(){
+    closeModal('modal-pipeline');
+    toast(id?'Deal updated':'Deal added','success');
+    resetPipelineForm();
+    loadPipeline();
+    if(currentPanel==='dashboard')loadDashboard();
+    loadFollowupBadge();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+function resetPipelineForm(){
+  document.getElementById('pipeline-modal-title').textContent='Add Pipeline Deal';
+  document.getElementById('pipeline-save-btn').textContent='Save Deal';
+  ['p-id','p-company','p-contact','p-industry','p-value','p-first-contact','p-followup','p-notes'].forEach(function(id){document.getElementById(id).value='';});
+}
+
+// ─── ACTIVITIES ────────────────────────────────────────────────
+function setActFilter(f,el){
+  actFilter=f;
+  document.querySelectorAll('.tab-btn').forEach(function(b){b.classList.remove('active')});
+  if(el)el.classList.add('active');
+  loadActivities();
+}
+
+function loadActivities(){
+  api('/api/activities?type='+actFilter).then(function(list){
+    var html='';
+    if(!list.length){
+      document.getElementById('activity-timeline').innerHTML='<div class="empty-state"><p>No activities logged yet. Start by logging a call or meeting.</p></div>';
+      return;
+    }
+    var oBadge={'Positive':'badge-green','Neutral':'badge-gray','Negative':'badge-red','No Response':'badge-amber','Rescheduled':'badge-teal'};
+    list.forEach(function(a){
+      html+='<div class="timeline-item">';
+      html+='<div class="timeline-dot" style="'+actDotClass(a.type)+'">'+actIcon(a.type)+'</div>';
+      html+='<div class="timeline-content">';
+      html+='<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div class="timeline-title">'+a.company+' &mdash; <span style="font-weight:400">'+a.type+'</span></div>';
+      html+='<div style="display:flex;gap:6px;align-items:center;flex-shrink:0"><span class="badge '+(oBadge[a.outcome]||'badge-gray')+'">'+a.outcome+'</span>';
+      html+='<button class="no-print" style="background:none;border:none;color:var(--gray-400);cursor:pointer;font-size:14px;padding:0 2px" onclick="deleteItem(\'activities\','+a.id+')" title="Delete">&#10005;</button></div></div>';
+      html+='<div class="timeline-meta">'+fmtDate(a.date)+' &bull; '+a.contact+(a.logged_by_name?' &bull; Logged by: '+a.logged_by_name:'')+'</div>';
+      html+='<div class="timeline-notes">'+a.notes+'</div>';
+      if(a.actions) html+='<div style="margin-top:5px;font-size:12px;color:var(--teal)">&#8594; '+a.actions+'</div>';
+      html+='</div></div>';
+    });
+    document.getElementById('activity-timeline').innerHTML=html;
+  });
+}
+
+function saveActivity(){
+  var co=document.getElementById('a-company').value.trim();
+  if(!co){toast('Company name required','error');return;}
+  var data={company:co,contact:document.getElementById('a-contact').value,type:document.getElementById('a-type').value,date:document.getElementById('a-date').value||new Date().toISOString().split('T')[0],outcome:document.getElementById('a-outcome').value,notes:document.getElementById('a-notes').value,actions:document.getElementById('a-actions').value,followup:document.getElementById('a-followup').value};
+  api('/api/activities',{method:'POST',body:data}).then(function(){
+    closeModal('modal-activity');
+    toast('Activity logged','success');
+    ['a-company','a-contact','a-notes','a-actions','a-followup'].forEach(function(id){document.getElementById(id).value='';});
+    document.getElementById('a-date').value=new Date().toISOString().split('T')[0];
+    loadActivities();
+    if(currentPanel==='dashboard')loadDashboard();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+// ─── PROPOSALS ─────────────────────────────────────────────────
+function loadProposals(){
+  api('/api/proposals').then(function(d){
+    document.getElementById('prop-total').textContent=fmtGHS(d.total_value);
+    document.getElementById('prop-weighted').textContent=fmtGHS(Math.round(d.weighted_value));
+    var html='';
+    if(!d.proposals.length){
+      html='<tr><td colspan="10"><div class="empty-state"><p>No proposals yet.</p></div></td></tr>';
+    } else {
+      d.proposals.forEach(function(p){
+        html+='<tr><td><span class="tag">'+p.ref+'</span></td>';
+        html+='<td><div style="font-weight:500">'+p.company+'</div><div style="font-size:12px;color:var(--gray-400)">'+p.contact+'</div></td>';
+        html+='<td style="text-align:right">'+fmtGHS(p.value)+'</td>';
+        html+='<td>'+fmtDate(p.date_sent)+'</td><td>'+fmtDate(p.deadline)+'</td>';
+        html+=''+ statusBadge(p.status)+'</td>';
+        html+='<td style="text-align:center">'+p.prob+'%</td>';
+        html+='<td>'+outcomeBadge(p.outcome)+'</td>';
+        html+='<td style="font-size:12px;color:var(--gray-400)">'+(p.owner_name||'—')+'</td>';
+        html+='<td class="no-print" style="white-space:nowrap">';
+        html+='<button class="btn btn-warn btn-sm" style="margin-right:4px" onclick="editProposal('+JSON.stringify(p).replace(/"/g,'&quot;')+')">Edit</button>';
+        html+='<button class="btn btn-danger btn-sm" onclick="deleteItem(\'proposals\','+p.id+')">Remove</button>';
+        html+='</td></tr>';
+      });
+    }
+    document.getElementById('proposals-tbody').innerHTML=html;
+  });
+}
+
+function editProposal(p){
+  document.getElementById('proposal-modal-title').textContent='Edit Proposal';
+  document.getElementById('proposal-save-btn').textContent='Update Proposal';
+  document.getElementById('pr-id').value=p.id;
+  document.getElementById('pr-company').value=p.company||'';
+  document.getElementById('pr-contact').value=p.contact||'';
+  document.getElementById('pr-value').value=p.value||'';
+  document.getElementById('pr-date').value=p.date_sent||'';
+  document.getElementById('pr-deadline').value=p.deadline||'';
+  document.getElementById('pr-status').value=p.status||'Pending';
+  document.getElementById('pr-prob').value=p.prob||50;
+  document.getElementById('pr-outcome').value=p.outcome||'In Progress';
+  document.getElementById('pr-notes').value=p.notes||'';
+  openModal('modal-proposal');
+}
+
+function saveProposal(){
+  var co=document.getElementById('pr-company').value.trim();
+  if(!co){toast('Company name required','error');return;}
+  var id=document.getElementById('pr-id').value;
+  var data={company:co,contact:document.getElementById('pr-contact').value,value:parseFloat(document.getElementById('pr-value').value)||0,date_sent:document.getElementById('pr-date').value,deadline:document.getElementById('pr-deadline').value,status:document.getElementById('pr-status').value,prob:parseInt(document.getElementById('pr-prob').value)||0,outcome:document.getElementById('pr-outcome').value,notes:document.getElementById('pr-notes').value};
+  var url=id?'/api/proposals/'+id:'/api/proposals';
+  api(url,{method:id?'PUT':'POST',body:data}).then(function(){
+    closeModal('modal-proposal');
+    toast(id?'Proposal updated':'Proposal saved','success');
+    resetProposalForm();
+    loadProposals();
+    if(currentPanel==='dashboard')loadDashboard();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+function resetProposalForm(){
+  document.getElementById('proposal-modal-title').textContent='New Proposal';
+  document.getElementById('proposal-save-btn').textContent='Save Proposal';
+  ['pr-id','pr-company','pr-contact','pr-value','pr-date','pr-deadline','pr-notes','pr-prob'].forEach(function(id){document.getElementById(id).value='';});
+}
+
+// ─── FOLLOW-UPS ────────────────────────────────────────────────
+function loadFollowups(){
+  api('/api/followups').then(function(d){
+    function rows(list,extra){
+      if(!list.length) return '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--gray-400);font-size:13px">None</td></tr>';
+      return list.map(function(p){
+        return '<tr><td style="font-weight:500">'+p.company+'</td><td>'+p.contact+'</td><td>'+fmtDate(p.followup)+'</td><td>'+stageBadge(p.stage)+'</td>'+(extra?'<td>'+priBadge(p.priority)+'</td><td style="font-size:12px;color:var(--gray-400)">'+(p.owner_name||'—')+'</td>':'')+'</tr>';
+      }).join('');
+    }
+    document.getElementById('overdue-tbody').innerHTML=rows(d.overdue,false);
+    document.getElementById('thisweek-tbody').innerHTML=rows(d.this_week,false);
+    document.getElementById('upcoming-tbody').innerHTML=rows(d.upcoming,true);
+  });
+}
+
+function loadFollowupBadge(){
+  api('/api/followups').then(function(d){
+    var cnt=(d.overdue||[]).length+(d.this_week||[]).length;
+    document.getElementById('fu-badge').textContent=cnt;
+  });
+}
+
+// ─── DELETE ────────────────────────────────────────────────────
+function deleteItem(type,id){
+  var labels={companies:'company',pipeline:'deal',activities:'activity',proposals:'proposal'};
+  if(!confirm('Are you sure you want to remove this '+labels[type]+'?')) return;
+  api('/api/'+type+'/'+id,{method:'DELETE'}).then(function(){
+    toast((labels[type]||type)+' removed','success');
+    loadPanel(currentPanel);
+    if(currentPanel!=='dashboard') loadDashboard();
+    loadFollowupBadge();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+// ─── REPORT ────────────────────────────────────────────────────
+function loadReport(){
+  var period=document.getElementById('report-period').value;
+  api('/api/report?period='+period).then(function(d){
+    var periodLabels={week:'Weekly',month:'Monthly',quarter:'Quarterly',year:'Annual'};
+    var pLabel=periodLabels[period]||'';
+    var today=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+    var html='<div class="report-header">';
+    html+='<div><div class="r-logo">MediGrace</div><div class="r-logo-sub">Medical Centre &bull; Accra, Ghana</div></div>';
+    html+='<div class="r-meta"><strong>'+pLabel+' BD Report</strong>'+fmtDate(d.start)+' &ndash; '+fmtDate(d.end)+'<br>Generated: '+today+'</div>';
+    html+='</div>';
+
+    html+='<div class="r-section"><div class="r-section-title">Key Performance Indicators</div>';
+    html+='<div class="r-kpis">';
+    html+='<div class="r-kpi"><div class="val">'+d.companies_count+'</div><div class="lbl">Total Companies</div></div>';
+    html+='<div class="r-kpi"><div class="val">'+d.pipeline.filter(function(p){return p.stage!=='Closed Won'&&p.stage!=='Closed Lost'}).length+'</div><div class="lbl">Active Deals</div></div>';
+    html+='<div class="r-kpi"><div class="val">'+d.proposals.filter(function(p){return p.status==='Pending'||p.status==='Under Review'}).length+'</div><div class="lbl">Proposals Pending</div></div>';
+    html+='<div class="r-kpi"><div class="val">'+d.activities.length+'</div><div class="lbl">Activities (Period)</div></div>';
+    html+='</div><div class="r-kpis">';
+    html+='<div class="r-kpi gold"><div class="val">'+fmtGHS(d.total_pipeline_value)+'</div><div class="lbl">Pipeline Value</div></div>';
+    html+='<div class="r-kpi green"><div class="val">'+fmtGHS(d.won_value)+'</div><div class="lbl">Won Revenue</div></div>';
+    html+='<div class="r-kpi"><div class="val">'+fmtGHS(Math.round(d.weighted_value))+'</div><div class="lbl">Weighted Pipeline</div></div>';
+    html+='<div class="r-kpi"><div class="val">'+d.proposals.filter(function(p){return p.outcome==='Won'}).length+'</div><div class="lbl">Proposals Won</div></div>';
+    html+='</div></div>';
+
+    html+='<div class="r-section"><div class="r-section-title">Pipeline Summary</div>';
+    html+='<table><thead><tr><th>Company</th><th>Stage</th><th>Priority</th><th>Value (GHS)</th><th>Follow-Up Date</th><th>Owner</th></tr></thead><tbody>';
+    d.pipeline.forEach(function(p){
+      html+='<tr><td>'+p.company+'</td><td>'+p.stage+'</td><td>'+p.priority+'</td><td style="text-align:right">'+fmtGHS(p.value)+'</td><td>'+fmtDate(p.followup)+'</td><td>'+(p.owner_name||'—')+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+
+    html+='<div class="r-section"><div class="r-section-title">Proposals Register</div>';
+    html+='<table><thead><tr><th>Ref</th><th>Company</th><th>Value (GHS)</th><th>Date Sent</th><th>Deadline</th><th>Status</th><th>Win %</th><th>Outcome</th></tr></thead><tbody>';
+    d.proposals.forEach(function(p){
+      html+='<tr><td>'+p.ref+'</td><td>'+p.company+'</td><td style="text-align:right">'+fmtGHS(p.value)+'</td><td>'+fmtDate(p.date_sent)+'</td><td>'+fmtDate(p.deadline)+'</td><td>'+p.status+'</td><td style="text-align:center">'+p.prob+'%</td><td>'+p.outcome+'</td></tr>';
+    });
+    html+='</tbody></table></div>';
+
+    if(d.activities.length){
+      html+='<div class="r-section"><div class="r-section-title">Activities This Period ('+d.activities.length+')</div>';
+      html+='<table><thead><tr><th>Date</th><th>Company</th><th>Type</th><th>Outcome</th><th>Notes</th></tr></thead><tbody>';
+      d.activities.slice(0,15).forEach(function(a){
+        html+='<tr><td>'+fmtDate(a.date)+'</td><td>'+a.company+'</td><td>'+a.type+'</td><td>'+a.outcome+'</td><td style="font-size:11px;color:var(--gray-600)">'+a.notes+'</td></tr>';
+      });
+      html+='</tbody></table></div>';
+    }
+
+    html+='<div style="margin-top:28px;padding-top:14px;border-top:1px solid var(--gray-200);font-size:11px;color:var(--gray-400);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px">';
+    html+='<span>MediGrace Medical Centre &bull; Confidential Business Development Report</span>';
+    html+='<span>Generated: '+today+'</span></div>';
+
+    document.getElementById('report-content').innerHTML=html;
+  }).catch(function(e){toast('Error loading report: '+e.message,'error')});
+}
+
+// ─── USERS (admin) ─────────────────────────────────────────────
+function loadUsers(){
+  if(!document.getElementById('users-tbody')) return;
+  api('/api/users').then(function(list){
+    var html='';
+    list.forEach(function(u){
+      html+='<tr><td style="font-weight:500">'+u.full_name+'</td><td><code style="font-size:12px;background:var(--gray-100);padding:2px 6px;border-radius:4px">'+u.username+'</code></td><td>'+u.email+'</td>';
+      html+='<td><span class="role-badge role-'+u.role+'">'+u.role+'</span></td>';
+      html+='<td>'+(u.is_active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Inactive</span>')+'</td>';
+      html+='<td class="no-print" style="white-space:nowrap">';
+      html+='<button class="btn btn-warn btn-sm" style="margin-right:4px" onclick="editUser('+JSON.stringify(u).replace(/"/g,'&quot;')+')">Edit</button>';
+      html+='<button class="btn btn-'+(u.is_active?'danger':'secondary')+' btn-sm" onclick="toggleUser('+u.id+','+(u.is_active?'false':'true')+')">'+(u.is_active?'Deactivate':'Activate')+'</button>';
+      html+='</td></tr>';
+    });
+    document.getElementById('users-tbody').innerHTML=html||'<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--gray-400)">No users found</td></tr>';
+  });
+}
+
+function editUser(u){
+  document.getElementById('user-modal-title').textContent='Edit User';
+  document.getElementById('user-save-btn').textContent='Update User';
+  document.getElementById('u-pw-hint').textContent='(leave blank to keep current)';
+  document.getElementById('u-id').value=u.id;
+  document.getElementById('u-fullname').value=u.full_name;
+  document.getElementById('u-username').value=u.username;
+  document.getElementById('u-email').value=u.email;
+  document.getElementById('u-role').value=u.role;
+  document.getElementById('u-password').value='';
+  openModal('modal-user');
+}
+
+function saveUser(){
+  var fn=document.getElementById('u-fullname').value.trim();
+  var un=document.getElementById('u-username').value.trim();
+  var em=document.getElementById('u-email').value.trim();
+  if(!fn||!un||!em){toast('Name, username, and email are required','error');return;}
+  var id=document.getElementById('u-id').value;
+  var pw=document.getElementById('u-password').value;
+  if(!id&&!pw){toast('Password is required for new users','error');return;}
+  var data={full_name:fn,username:un,email:em,role:document.getElementById('u-role').value};
+  if(pw) data.password=pw;
+  var url=id?'/api/users/'+id:'/api/users';
+  api(url,{method:id?'PUT':'POST',body:data}).then(function(){
+    closeModal('modal-user');
+    toast(id?'User updated':'User created','success');
+    document.getElementById('user-modal-title').textContent='Add User';
+    document.getElementById('user-save-btn').textContent='Create User';
+    document.getElementById('u-pw-hint').textContent='(required for new users)';
+    ['u-id','u-fullname','u-username','u-email','u-password'].forEach(function(i){document.getElementById(i).value='';});
+    loadUsers();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+function toggleUser(id,active){
+  api('/api/users/'+id,{method:'PUT',body:{is_active:active}}).then(function(){
+    toast('User '+(active?'activated':'deactivated'),'success');
+    loadUsers();
+  }).catch(function(e){toast(e.message,'error')});
+}
+
+// ─── INIT ──────────────────────────────────────────────────────
+document.getElementById('a-date').value = new Date().toISOString().split('T')[0];
+loadDashboard();
+loadFollowupBadge();
+</script>
+</body>
+</html>
